@@ -11,7 +11,6 @@ def test_reward():
 
     assert t.reward() == 15
 
-
 # Application <-- Integration test
 
 # windows and GUI elements <-- Integration test
