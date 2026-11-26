@@ -5,28 +5,7 @@ from datetime import datetime
 
 # Klassen werden großgeschrieben (PascalCase) Huch
 class TaskListApp(CTk):
-    
-    # Methoden fangen klein an (camelCase)
-    def __init__(self):
-        super().__init__()
-
-        # Fenster-Grundeinstellungen
-        self.title("Aufgabenliste")
-        self.geometry("600x560")
-
-        # Initialer Zoom-Level
-        self.currentScaling = 1.0
-        
-        # Strg + Mausrad zum Zoomen binden
-        self.bind("<Control-MouseWheel>", self.zoom)
-
-        #testKatja
-        
-        # Optional: Das Design-Thema festlegen (System, Dark, Light)
-        set_appearance_mode("System")
-        set_default_color_theme("blue")
-
-        # Aufgaben-Daten im Sourcecode hardcodiert
+    def loadExampleData(self):
         self.tasks = Tasks([
             Task( "2026-04-16", "Einkaufsliste prüfen", "Offen", 10 ),
             Task( "2026-04-16", "Taschen packen", "Fertig", 15),
@@ -50,6 +29,31 @@ class TaskListApp(CTk):
             Task( "2026-04-25", "Termin eintragen", "Fertig", 2),
             Task( "2026-07-09", "Git erklären", "Offen", 50)
         ])
+
+        self.applySortAndRender()
+        self.updateRewardSum()
+
+    # Methoden fangen klein an (camelCase)
+    def __init__(self):
+        super().__init__()
+
+        self.tasks = Tasks([])
+
+        # Fenster-Grundeinstellungen
+        self.title("Aufgabenliste")
+        self.geometry("600x560")
+
+        # Initialer Zoom-Level
+        self.currentScaling = 1.0
+        
+        # Strg + Mausrad zum Zoomen binden
+        self.bind("<Control-MouseWheel>", self.zoom)
+
+        #testKatja
+        
+        # Optional: Das Design-Thema festlegen (System, Dark, Light)
+        set_appearance_mode("System")
+        set_default_color_theme("blue")
 
         # Überschrift (Hallo)
         self.titleLabel = CTkLabel(
@@ -87,14 +91,19 @@ class TaskListApp(CTk):
         self.rewardSumLabel.pack(pady=(0, 10))
 
         # Exit-Knopf
-        self.exitButton = CTkButton(
+        CTkButton(
             self, 
             text="Exit", 
             command=self.exitApp,
             fg_color="darkred",
             hover_color="red"
-        )
-        self.exitButton.pack(pady=(0, 20))
+        ).pack(side="right", padx=5, pady=(0, 20))
+
+        CTkButton(
+            self, 
+            text="Beispiel-Daten laden",
+            command=self.loadExampleData
+        ).pack(side="right", padx=5, pady=(0, 20))
         
         self.updateRewardSum()
 

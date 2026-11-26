@@ -1,3 +1,6 @@
+2026-11-26
+- Beispiel-Daten laden soll nur funktionieren, wenn die Liste leer ist
+
 2026-10-01 
 - Lasse pytest in VS Code laufen
 - Verbessere getFirsatWord
