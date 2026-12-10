@@ -6,6 +6,10 @@ from datetime import datetime
 # Klassen werden großgeschrieben (PascalCase) Huch
 class TaskListApp(CTk):
     def loadExampleData(self):
+
+        if self.tasks.collection:
+            return  # Don't load example data if tasks already exist
+        
         self.tasks = Tasks([
             Task( "2026-04-16", "Einkaufsliste prüfen", "Offen", 10 ),
             Task( "2026-04-16", "Taschen packen", "Fertig", 15),
@@ -102,7 +106,7 @@ class TaskListApp(CTk):
         CTkButton(
             self, 
             text="Beispiel-Daten laden",
-            command=self.loadExampleData
+                command=self.loadExampleData
         ).pack(side="right", padx=5, pady=(0, 20))
         
         self.updateRewardSum()
