@@ -1,6 +1,7 @@
 from customtkinter import *
 from definitions import currencyName
 from task import *
+from dbTask import DBTask
 from datetime import datetime
 
 # Klassen werden großgeschrieben (PascalCase) Huch
@@ -30,14 +31,19 @@ class TaskListApp(CTk):
             Task( "2026-07-09", "Git erklären", "Offen", 50)
         ])
 
+        self.dbTask.clear()
+        for currentTask in self.tasks.collection:
+            self.dbTask.insert(currentTask)
+
         self.applySortAndRender()
         self.updateRewardSum()
 
     # Methoden fangen klein an (camelCase)
-    def __init__(self):
+    def __init__(self, dbPath="temporary/tasksDb.json"):
         super().__init__()
 
-        self.tasks = Tasks([])
+        self.dbTask = DBTask(dbPath)
+        self.tasks = Tasks(self.dbTask.findAll())
 
         # Fenster-Grundeinstellungen
         self.title("Aufgabenliste")
@@ -114,6 +120,8 @@ class TaskListApp(CTk):
         else:
             task.status = "Offen"
 
+        self.dbTask.update(task)
+
         # update button appearance (buttons correspond to current rendered order)
         try:
             btn = self.statusButtons[idx]
@@ -125,6 +133,22 @@ class TaskListApp(CTk):
         # Reapply sort and re-render to preserve ordering
         self.applySortAndRender()
         self.updateRewardSum()
+
+    def updateReward(self, currentTask, rewardVar):
+        rawValue = rewardVar.get().strip()
+        try:
+            newReward = int(rawValue)
+        except ValueError:
+            try:
+                newReward = float(rawValue)
+            except ValueError:
+                rewardVar.set(str(currentTask.reward))
+                return
+
+        if newReward != currentTask.reward:
+            currentTask.reward = newReward
+            self.dbTask.update(currentTask)
+            self.updateRewardSum()
 
     def updateRewardSum(self, *args):
         self.rewardSumLabel.configure(text=f"Summe {currencyName}: {self.tasks.reward()}")
@@ -265,16 +289,26 @@ class TaskListApp(CTk):
             statusLabel.grid(row=row, column=2, sticky="ew", padx=8, pady=4)
             self.statusButtons.append(statusLabel)
 
+            rewardVar = StringVar(value=str(task.reward))
             rewardEntry = CTkEntry(
                 self.taskFrame,
-                textvariable=StringVar(value=str(task.reward)),
+                textvariable=rewardVar,
                 width=60,
                 font=("Arial", 14)
+            )
+            rewardEntry.bind(
+                "<FocusOut>",
+                lambda event, currentTask=task, var=rewardVar: self.updateReward(currentTask, var)
+            )
+            rewardEntry.bind(
+                "<Return>",
+                lambda event, currentTask=task, var=rewardVar: self.updateReward(currentTask, var)
             )
             rewardEntry.grid(row=row, column=3, sticky="e", padx=8, pady=4)
 
     # Die Methode, die den Knopf-Klick verarbeitet
     def exitApp(self):
+        self.dbTask.close()
         self.destroy()
 
 # --- Programmstart ---
